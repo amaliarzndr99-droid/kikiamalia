@@ -8,13 +8,17 @@ const dateKey = (date) => {
   return `${year}-${month}-${day}`;
 };
 
+const todayId = dateKey(today).replaceAll('-', '').slice(2);
+const yesterday = new Date(today.getTime() - 86400000);
+const yesterdayId = dateKey(yesterday).replaceAll('-', '').slice(2);
 const demoPatients = [
-  { id: 'PX-260417-001', name: 'Pasien Contoh 01', birthDate: '1992-03-14', gender: 'Perempuan', phone: '', complaint: 'Pemeriksaan rutin', status: 'Menunggu', createdAt: dateKey(today) },
-  { id: 'PX-260417-002', name: 'Pasien Contoh 02', birthDate: '1985-08-22', gender: 'Laki-laki', phone: '', complaint: 'Konsultasi kesehatan', status: 'Dilayani', createdAt: dateKey(today) },
-  { id: 'PX-260416-003', name: 'Pasien Contoh 03', birthDate: '2001-11-09', gender: 'Perempuan', phone: '', complaint: 'Kontrol lanjutan', status: 'Selesai', createdAt: dateKey(new Date(today.getTime() - 86400000)) },
-  { id: 'PX-260416-004', name: 'Pasien Contoh 04', birthDate: '1978-06-30', gender: 'Laki-laki', phone: '', complaint: 'Pemeriksaan umum', status: 'Menunggu', createdAt: dateKey(new Date(today.getTime() - 86400000)) },
+  { id: `PX-${todayId}-001`, name: 'Pasien Contoh 01', birthDate: '1992-03-14', gender: 'Perempuan', phone: '', complaint: 'Pemeriksaan rutin', status: 'Menunggu', createdAt: dateKey(today) },
+  { id: `PX-${todayId}-002`, name: 'Pasien Contoh 02', birthDate: '1985-08-22', gender: 'Laki-laki', phone: '', complaint: 'Konsultasi kesehatan', status: 'Dilayani', createdAt: dateKey(today) },
+  { id: `PX-${yesterdayId}-003`, name: 'Pasien Contoh 03', birthDate: '2001-11-09', gender: 'Perempuan', phone: '', complaint: 'Kontrol lanjutan', status: 'Selesai', createdAt: dateKey(yesterday) },
+  { id: `PX-${yesterdayId}-004`, name: 'Pasien Contoh 04', birthDate: '1978-06-30', gender: 'Laki-laki', phone: '', complaint: 'Pemeriksaan umum', status: 'Menunggu', createdAt: dateKey(yesterday) },
 ];
 let patients = [...demoPatients];
+let nextPatientNumber = patients.length + 1;
 let toastTimer;
 
 const tableBody = document.querySelector('#patient-table-body');
@@ -145,9 +149,8 @@ form.addEventListener('submit', (event) => {
     return;
   }
 
-  const suffix = String(Date.now()).slice(-4);
   patients.unshift({
-    id: `PX-${dateKey(today).replaceAll('-', '').slice(2)}-${suffix}`,
+    id: `PX-${todayId}-${String(nextPatientNumber++).padStart(3, '0')}`,
     name,
     birthDate,
     gender: String(data.get('gender')),
@@ -165,6 +168,9 @@ form.addEventListener('submit', (event) => {
 searchInput.addEventListener('input', renderPatients);
 statusFilter.addEventListener('change', renderPatients);
 
+const hour = today.getHours();
+const greeting = hour < 11 ? 'pagi' : hour < 15 ? 'siang' : hour < 19 ? 'sore' : 'malam';
+document.querySelector('#page-title').firstChild.textContent = `Selamat ${greeting}, Admin `;
 document.querySelector('#today-label').textContent = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(today);
 document.querySelector('#current-year').textContent = today.getFullYear();
 renderPatients();
